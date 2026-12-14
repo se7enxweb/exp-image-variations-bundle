@@ -1,0 +1,78 @@
+# Services of se7enxweb/exp-image-variations-bundle (GPL-2.0-or-later).
+services:
+    _defaults:
+        autowire: false
+        autoconfigure: false
+        public: false
+
+    # Focal point of the image being processed (set by renderer and warm command, read by exp/fill)
+    Se7enxweb\ExpImageVariationsBundle\Imagine\Filter\FocalPointContext: ~
+
+    # LiipImagine filter loaders, usable in ibexa.system.<scope>.image_variations.<name>.filters
+    Se7enxweb\ExpImageVariationsBundle\Imagine\Filter\Loader\ScaleMinFilterLoader:
+        tags:
+            - { name: liip_imagine.filter.loader, loader: exp/scale_min }
+
+    Se7enxweb\ExpImageVariationsBundle\Imagine\Filter\Loader\FillFilterLoader:
+        arguments:
+            - '@Se7enxweb\ExpImageVariationsBundle\Imagine\Filter\FocalPointContext'
+        tags:
+            - { name: liip_imagine.filter.loader, loader: exp/fill }
+
+    Se7enxweb\ExpImageVariationsBundle\Imagine\Filter\Loader\PadFilterLoader:
+        arguments:
+            - '@liip_imagine'
+        tags:
+            - { name: liip_imagine.filter.loader, loader: exp/pad }
+
+    # .avif (and other non-WebP formats) get their own file extension
+    Se7enxweb\ExpImageVariationsBundle\Imagine\VariationPathGenerator\FormatVariationPathGenerator:
+        decorates: ibexa.image_alias.variation_path_generator
+        decoration_priority: -10
+        arguments:
+            - '@.inner'
+            - '@liip_imagine.filter.configuration'
+
+    Se7enxweb\ExpImageVariationsBundle\VariationSet\VariationSetRegistry:
+        arguments:
+            - '%exp_image_variations.sets%'
+            - '%exp_image_variations.formats%'
+
+    Se7enxweb\ExpImageVariationsBundle\VariationSet\FormatSupport:
+        arguments:
+            - '%liip_imagine.driver_service%'
+
+    Se7enxweb\ExpImageVariationsBundle\Render\ResponsiveImageRenderer:
+        public: true
+        arguments:
+            - '@Ibexa\Contracts\Core\Variation\VariationHandler'
+            - '@Se7enxweb\ExpImageVariationsBundle\VariationSet\VariationSetRegistry'
+            - '@Se7enxweb\ExpImageVariationsBundle\VariationSet\FormatSupport'
+            - '@Se7enxweb\ExpImageVariationsBundle\Imagine\Filter\FocalPointContext'
+            - '@?Ibexa\Contracts\Core\Repository\ContentService'
+            - '@?Ibexa\Core\FieldType\ImageAsset\AssetMapper'
+            - '%exp_image_variations.loading%'
+            - '%exp_image_variations.decoding%'
+            - '@?logger'
+
+    Se7enxweb\ExpImageVariationsBundle\Twig\ResponsiveImageExtension:
+        arguments:
+            - '@Se7enxweb\ExpImageVariationsBundle\Render\ResponsiveImageRenderer'
+        tags:
+            - { name: twig.extension }
+
+    Se7enxweb\ExpImageVariationsBundle\Command\ListVariationSetsCommand:
+        arguments:
+            - '@Se7enxweb\ExpImageVariationsBundle\VariationSet\VariationSetRegistry'
+            - '@Se7enxweb\ExpImageVariationsBundle\VariationSet\FormatSupport'
+            - '@liip_imagine.filter.configuration'
+        tags:
+            - { name: console.command, command: exp:image-variations:sets }
+
+    Se7enxweb\ExpImageVariationsBundle\Command\WarmVariationsCommand:
+        arguments:
+            - '@Ibexa\Contracts\Core\Repository\Repository'
+            - '@Se7enxweb\ExpImageVariationsBundle\Render\ResponsiveImageRenderer'
+            - '@Se7enxweb\ExpImageVariationsBundle\VariationSet\VariationSetRegistry'
+        tags:
+            - { name: console.command, command: exp:image-variations:warm }
