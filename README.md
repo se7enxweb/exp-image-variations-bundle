@@ -34,9 +34,9 @@ Use the built-in tools first; many pages need nothing more.
 - **Twig**: `ibexa_image_alias(field, versionInfo, 'name')` returns the variation (`uri`, `width`, `height`),
   `ibexa_render_field(content, 'image', {parameters: {alias: 'name'}})` renders one `<img>`.
 
-What is missing: a cover scale (`geometry/scale` fits *inside*, so one side ends up short), an exact size without
-distortion or a fixed crop window, padding, a way to keep a focal point in view, AVIF file names, and anything that
-turns several variations into `srcset`/`sizes`/`<picture>` markup with the real width and height of each file.
+This bundle adds a cover scale that fills the target size (`scale_min`), an exact size without distortion
+(`fill`, which keeps the focal point in view), padding (`pad`), AVIF and WebP file names, and variation sets that
+render as `srcset`/`sizes` or `<picture>` markup with the real width and height of each file.
 
 ## Install
 
