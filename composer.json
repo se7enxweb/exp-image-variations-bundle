@@ -18,7 +18,7 @@
     },
     "require": {
         "php": ">=7.4",
-        "ibexa/core": "^4.5 || ^5.0",
+        "se7enxweb/exponential-platform-dxp-core": "^4.6.33.1 || ^5.1.4",
         "imagine/imagine": "^1.2",
         "liip/imagine-bundle": "^2.3",
         "symfony/config": "^5.4 || ^6.4 || ^7.0",
