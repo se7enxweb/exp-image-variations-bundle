@@ -116,6 +116,9 @@ $registry = new VariationSetRegistry([
 check('default is the middle variation', $registry->get('card')->getDefault() === 'card_768');
 check('set inherits global formats', $registry->get('card')->getFormats() === ['avif', 'webp']);
 check('set can switch formats off', $registry->get('logo')->getFormats() === []);
+check('middle of an odd list', Se7enxweb\ExpImageVariationsBundle\VariationSet\VariationSet::middle(['a', 'b', 'c']) === 'b');
+check('middle of an even list is the lower one', Se7enxweb\ExpImageVariationsBundle\VariationSet\VariationSet::middle(['a', 'b', 'c', 'd']) === 'b');
+check('middle ignores keys', Se7enxweb\ExpImageVariationsBundle\VariationSet\VariationSet::middle([5 => 'a', 9 => 'b']) === 'a');
 
 // ---- markup ----------------------------------------------------------------
 $sources = [
@@ -210,6 +213,71 @@ if ($haveVendor && class_exists('Imagine\\Gd\\Imagine') && extension_loaded('gd'
     check('GD pad background color', (string) $corner === '#f4f4f4', (string) $corner);
 } else {
     skip('image tests', 'imagine/imagine or ext-gd not available');
+}
+
+// ---- renderer: the src when the default variation fails ----------------------
+if ($haveVendor
+    && interface_exists('Ibexa\\Contracts\\Core\\Variation\\VariationHandler')
+    && class_exists('Ibexa\\Core\\Repository\\Values\\Content\\Content')
+    && class_exists('Ibexa\\Core\\FieldType\\Image\\Value')
+    && class_exists('Ibexa\\Contracts\\Core\\Variation\\Values\\ImageVariation')
+) {
+    // a handler that cannot make the variations named in $failing
+    $handler = new class() implements Ibexa\Contracts\Core\Variation\VariationHandler {
+        public $failing = [];
+
+        public function getVariation(
+            Ibexa\Contracts\Core\Repository\Values\Content\Field $field,
+            Ibexa\Contracts\Core\Repository\Values\Content\VersionInfo $versionInfo,
+            string $variationName,
+            array $parameters = []
+        ): Ibexa\Contracts\Core\Variation\Values\Variation {
+            if (in_array($variationName, $this->failing, true) || strpos($variationName, '__') !== false) {
+                throw new \RuntimeException('cannot make ' . $variationName);
+            }
+            $width = (int) substr($variationName, strrpos($variationName, '_') + 1);
+
+            return new Ibexa\Contracts\Core\Variation\Values\ImageVariation([
+                'uri' => '/var/images/' . $variationName . '.jpg',
+                'width' => $width,
+                'height' => (int) ($width * 2 / 3),
+                'mimeType' => 'image/jpeg',
+            ]);
+        }
+    };
+    $content = new Ibexa\Core\Repository\Values\Content\Content([
+        'versionInfo' => new Ibexa\Core\Repository\Values\Content\VersionInfo(),
+        'prioritizedFieldLanguageCode' => 'eng-GB',
+        'internalFields' => [new Ibexa\Contracts\Core\Repository\Values\Content\Field([
+            'fieldDefIdentifier' => 'image',
+            'languageCode' => 'eng-GB',
+            'value' => new Ibexa\Core\FieldType\Image\Value(['id' => 'a/b/photo.jpg', 'alternativeText' => 'Photo', 'width' => 1600, 'height' => 900]),
+        ])],
+    ]);
+    $renderer = new Se7enxweb\ExpImageVariationsBundle\Render\ResponsiveImageRenderer(
+        $handler,
+        $registry,
+        new Se7enxweb\ExpImageVariationsBundle\VariationSet\FormatSupport('liip_imagine.gd'),
+        new FocalPointContext()
+    );
+    $five = new Se7enxweb\ExpImageVariationsBundle\VariationSet\VariationSet('five', ['w_320', 'w_480', 'w_768', 'w_1024', 'w_1600'], 'w_1600', '100vw', []);
+
+    $data = $renderer->collect($content, 'image', $five);
+    check('renderer: the set default is the src', $data !== null && $data['default']['name'] === 'w_1600');
+
+    $handler->failing = ['w_1600'];
+    $data = $renderer->collect($content, 'image', $five);
+    check('renderer: a failed default falls back to the middle generated variation', $data !== null && $data['default']['name'] === 'w_480', $data === null ? 'null' : $data['default']['name']);
+    check('renderer: the failed default is left out of srcset', $data !== null && count($data['sources']['']) === 4);
+
+    $handler->failing = ['w_320', 'w_480', 'w_768', 'w_1024', 'w_1600'];
+    check('renderer: nothing generated gives no data', $renderer->collect($content, 'image', $five) === null);
+
+    $handler->failing = [];
+    $data = $renderer->collect($content, 'image', $registry->get('card'));
+    check('renderer: a set without a default uses its middle variation', $data !== null && $data['default']['name'] === 'card_768');
+} else {
+    skip('renderer tests', 'the platform core is not available');
 }
 
 echo "\n$passed passed, $failed failed, $skipped skipped\n";
