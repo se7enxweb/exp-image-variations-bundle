@@ -191,7 +191,9 @@ class ResponsiveImageRenderer
             return null;
         }
         if ($default === null) {
-            $default = $sources[''][0];
+            // the default variation failed: use the middle of the ones generated, as a set
+            // without a default does, rather than the smallest
+            $default = VariationSet::middle($sources['']);
         }
 
         return ['sources' => $sources, 'default' => $default, 'alt' => $alt];

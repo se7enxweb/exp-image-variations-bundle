@@ -41,9 +41,31 @@ final class VariationSet
         $this->name = $name;
         $this->variations = array_values($variations);
         // without a default the middle variation is a fair src for old browsers
-        $this->default = $default !== null ? $default : $this->variations[(int) floor((count($this->variations) - 1) / 2)];
+        $this->default = $default !== null ? $default : self::middle($this->variations);
         $this->sizes = $sizes;
         $this->formats = array_values($formats);
+    }
+
+    /**
+     * The middle item of a list (the lower one of the two middle items for an even count).
+     *
+     * A set without a default uses its middle variation for the src of the <img>, and the
+     * renderer uses the middle of the variations it could generate when the default failed.
+     *
+     * @template T
+     *
+     * @param array<int|string, T> $items not empty
+     *
+     * @return T
+     */
+    public static function middle(array $items)
+    {
+        if ($items === []) {
+            throw new \InvalidArgumentException('The middle of an empty list is undefined');
+        }
+        $items = array_values($items);
+
+        return $items[(int) floor((count($items) - 1) / 2)];
     }
 
     public function getName(): string

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Updated: when the default variation of a set cannot be generated, the `<img>` uses the middle of the variations
+  that were generated, the same rule as a set without a default; it used the first (smallest) one.
+- Added: `VariationSet::middle()`, the one place that rule lives, and renderer tests in `tests/run.php` (they run
+  with the autoloader of a platform install).
+- Updated: the README's compatibility table names the platform versions `composer.json` requires (DXP 4.6 with
+  core 4.6.33.1 or later, DXP 5.x with core 5.1.4 or later). It said 4.5 and that the filter loaders work on 2.5
+  and 3.x, where the bundle cannot be installed.
+
 ## 1.0.0 (2026-12-14)
 
 First release.

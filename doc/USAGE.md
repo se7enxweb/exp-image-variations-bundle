@@ -83,7 +83,9 @@ For each variation of a set and each format the bundle adds a variation `<name>_
 and filters in every scope that defines the variation, plus a LiipImagine filter set with the format and quality.
 Defining `card_480__webp` yourself overrides the derived one.
 
-`default` is the variation used for `src`, `width` and `height` of the `<img>`; without it the middle one is used.
+`default` is the variation used for `src`, `width` and `height` of the `<img>`; without it the middle one is used
+(the lower of the two middle ones for an even count). When the default variation cannot be generated, the middle
+of the variations that were generated takes its place.
 `sizes` tells the browser how wide the image is shown; it must match your CSS.
 
 ## Twig
