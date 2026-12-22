@@ -106,10 +106,13 @@ See [doc/USAGE.md](doc/USAGE.md) for every option and [doc/INSTALL.md](doc/INSTA
 
 | Platform | PHP | Symfony | Image drivers |
 |---|---|---|---|
-| Exponential Platform 5.x (Ibexa-5-like DXP), Ibexa DXP / OSS 4.5+ | 7.4 - 8.6 (as the platform allows) | 5.4, 6.4, 7.x | GD, Imagick, Gmagick |
+| Exponential Platform DXP 4.6 (`se7enxweb/exponential-platform-dxp-core` 4.6.33.1 or later) | 7.4 - 8.6 (as the platform allows) | 5.4, 6.4, 7.x (as the platform requires) | GD, Imagick, Gmagick |
+| Exponential Platform DXP 5.x (`se7enxweb/exponential-platform-dxp-core` 5.1.4 or later) | 8.3 - 8.6 (as the platform allows) | 5.4, 6.4, 7.x (as the platform requires) | GD, Imagick, Gmagick |
 
-Older installs: eZ Platform 2.5 / 3.x use the `ezplatform.system.<scope>.image_variations` key, `ez_image_alias`
-and `ez_render_field`; the filter loaders work there as well, the renderer needs the 4.x contracts.
+These are the versions `composer.json` requires (`^4.6.33.1 || ^5.1.4`); Composer installs the bundle nowhere
+else. Exponential Platform 2.5 and 3.x, which use the `ezplatform.system.<scope>.image_variations` key and the
+`ez_image_alias` Twig function, are not supported: the bundle cannot be installed there, its filter loaders
+included.
 For the legacy kernel (Exponential 6.x, 4.7, 5.4 legacy) use [exp_image_filters](https://github.com/se7enxweb/exp_image_filters).
 
 ## License
