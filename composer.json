@@ -2,7 +2,7 @@
     "name": "se7enxweb/exp-image-variations-bundle",
     "description": "Responsive images for Exponential Platform: exact-size image variations (scale_min, fill with focal point, pad), named variation sets rendered as img srcset or picture with WebP/AVIF sources, and console commands to list sets and warm variations.",
     "type": "symfony-bundle",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "license": "GPL-2.0-or-later",
     "keywords": ["exponential", "exponential-platform", "symfony-bundle", "image-variations", "responsive-images", "srcset", "webp", "avif", "liip-imagine"],
     "homepage": "https://github.com/se7enxweb/exp-image-variations-bundle",

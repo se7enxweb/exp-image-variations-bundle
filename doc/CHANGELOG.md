@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 (2026-12-22)
 
 - Updated: when the default variation of a set cannot be generated, the `<img>` uses the middle of the variations
   that were generated, the same rule as a set without a default; it used the first (smallest) one.
